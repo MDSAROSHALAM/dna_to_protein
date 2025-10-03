@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNA to Protein Translator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-2xl mx-4">
+        <h1 class="text-3xl font-bold text-gray-800 text-center">DNA to Protein Translator</h1>
+        <p class="text-gray-600 text-center mt-2 mb-6">Enter a DNA coding strand sequence below to transcribe it into mRNA and translate it into a protein.</p>
+
+        <!-- Input Section -->
+        <div class="flex flex-col sm:flex-row gap-3">
+            <input type="text" id="dna-input" placeholder="e.g., ATG GGC TTA AAG TAA" class="flex-grow w-full px-4 py-3 text-lg bg-gray-50 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-blue-500 transition-colors">
+            <button id="translate-btn" class="w-full sm:w-auto bg-blue-600 text-white font-semibold px-6 py-3 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all shadow-md">
+                Translate
+            </button>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-container" class="mt-8 p-6 bg-gray-50 border border-gray-200 rounded-lg hidden">
+            <div>
+                <h3 class="text-lg font-semibold text-gray-700">Transcription Result (mRNA):</h3>
+                <p id="mrna-output" class="mt-2 p-3 bg-white rounded-md text-lg text-purple-700 font-mono break-words"></p>
+            </div>
+            <div class="mt-6">
+                <h3 class="text-lg font-semibold text-gray-700">Translation Result (Protein):</h3>
+                <p id="protein-output" class="mt-2 p-3 bg-white rounded-md text-lg text-green-700 font-medium break-words"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dnaInput = document.getElementById('dna-input');
+        const translateBtn = document.getElementById('translate-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const mrnaOutput = document.getElementById('mrna-output');
+        const proteinOutput = document.getElementById('protein-output');
+
+        const geneticCode = {
+            'AUG': 'Methionine', 'GGC': 'Glycine', 'GGU': 'Glycine', 'GGA': 'Glycine', 'GGG': 'Glycine',
+            'UUA': 'Leucine', 'UUG': 'Leucine', 'CUA': 'Leucine', 'CUC': 'Leucine', 'CUG': 'Leucine', 'CUU': 'Leucine',
+            'AAG': 'Lysine', 'AAA': 'Lysine',
+            'UCA': 'Serine', 'UCG': 'Serine', 'UCC': 'Serine', 'UCU': 'Serine', 'AGU': 'Serine', 'AGC': 'Serine',
+            'UUU': 'Phenylalanine', 'UUC': 'Phenylalanine',
+            'CCA': 'Proline', 'CCG': 'Proline', 'CCC': 'Proline', 'CCU': 'Proline',
+            'CAU': 'Histidine', 'CAC': 'Histidine',
+            'CAA': 'Glutamine', 'CAG': 'Glutamine',
+            'AGA': 'Arginine', 'AGG': 'Arginine', 'CGA': 'Arginine', 'CGC': 'Arginine', 'CGG': 'Arginine', 'CGU': 'Arginine',
+            'AUU': 'Isoleucine', 'AUC': 'Isoleucine', 'AUA': 'Isoleucine',
+            'ACU': 'Threonine', 'ACC': 'Threonine', 'ACA': 'Threonine', 'ACG': 'Threonine',
+            'AAU': 'Asparagine', 'AAC': 'Asparagine',
+            'GUA': 'Valine', 'GUC': 'Valine', 'GUG': 'Valine', 'GUU': 'Valine',
+            'GCU': 'Alanine', 'GCC': 'Alanine', 'GCA': 'Alanine', 'GCG': 'Alanine',
+            'GAU': 'Aspartic Acid', 'GAC': 'Aspartic Acid',
+            'GAA': 'Glutamic Acid', 'GAG': 'Glutamic Acid',
+            'UAU': 'Tyrosine', 'UAC': 'Tyrosine',
+            'UGU': 'Cysteine', 'UGC': 'Cysteine',
+            'UGG': 'Tryptophan',
+            'UAA': 'STOP', 'UAG': 'STOP', 'UGA': 'STOP'
+        };
+
+        function transcribe(dna) {
+            // Replaces all occurrences of 'T' with 'U' globally
+            return dna.replace(/T/g, 'U');
+        }
+
+        function translate(mrna) {
+            let protein = [];
+            for (let i = 0; i < mrna.length; i += 3) {
+                const codon = mrna.substring(i, i + 3);
+                if (codon.length === 3) {
+                    const aminoAcid = geneticCode[codon] || 'Unknown';
+                    if (aminoAcid === 'STOP') {
+                        break; // Stop translation
+                    }
+                    protein.push(aminoAcid);
+                }
+            }
+            return protein.join(' - ');
+        }
+        
+        function handleTranslation() {
+            const dnaSequence = dnaInput.value.replace(/ /g, "").toUpperCase();
+            if (!dnaSequence) {
+                alert("Please enter a DNA sequence.");
+                return;
+            }
+
+            // Step 1: Transcribe
+            const mrnaSequence = transcribe(dnaSequence);
+            mrnaOutput.textContent = mrnaSequence;
+
+            // Step 2: Translate
+            const proteinSequence = translate(mrnaSequence);
+            proteinOutput.textContent = proteinSequence || "No protein translated (check for early STOP codon or invalid sequence).";
+            
+            // Show the results
+            resultsContainer.classList.remove('hidden');
+        }
+
+        translateBtn.addEventListener('click', handleTranslation);
+        
+        // Allow pressing Enter to trigger translation
+        dnaInput.addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                handleTranslation();
+            }
+        });
+    </script>
+</body>
+</html>
